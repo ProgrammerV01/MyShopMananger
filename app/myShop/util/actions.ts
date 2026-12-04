@@ -3,6 +3,7 @@ import {neon} from "@neondatabase/serverless"
 import z from "zod";
 const sql = neon(process.env.DATABASE_URL!);
 type FormState={error:null|string};
+
 import bcrypt from "bcryptjs";
 
 
@@ -40,3 +41,15 @@ catch(err){
 }
 redirect("/myShop/main")
 }
+/*export async function signUpAction(prevstate:null|FormState,data:FormData):Promise<FormState>
+{
+const data2Object={
+id:data.get("user_id"),
+password:data.get("user_password"),
+association:data.get("association"),email:data.get("email")
+}
+const schema=z.object({id:z.string().min(1),password:z.string().min(8),association:z.string.min(2),email:z.string().min(10)})
+const parser=schema.safeParse(data2Object);
+if(!parser)return {error:"Could not parse the data"}
+
+}*/
