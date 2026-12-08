@@ -1,7 +1,7 @@
 'use client'
 
 import { useActionState, useEffect, useState } from "react"
-import  {loginAction} from "./actions"
+import  {loginAction,signUpAction} from "./actions"
 import Link from "next/link";
 import en from "i18n-iso-countries/langs/en.json";
 import countries from "i18n-iso-countries";
@@ -16,9 +16,9 @@ export default function SignUpForm(){
     const [pass,setPass]=useState("");
     const [confirm,setConfirm]=useState(true);
     
-    const [error,formAction,isPending]=useActionState(loginAction,null)
+    const [error,callAction,isPending]=useActionState(signUpAction,null)
     return (
-<form action={formAction} className="border-4 flex  gap-5 flex-col bg-gray-800 p-10 border-4 border-white text-white md:justify-around justify-center items-center ">
+<form action={callAction} className="border-4 flex  gap-5 flex-col bg-gray-800 p-10 border-4 border-white text-white md:justify-around justify-center items-center ">
 <div className="flex flex-col items-center justify-center p-5 gap-2"><label htmlFor="user_id" >User Id:</label><input  name="user_id" id="user_id" className="border-2 border-white" type="text"></input>
 </div><fieldset className="border-2 p-5">
 <legend>Set your Passowrd :</legend>
@@ -62,7 +62,10 @@ setConfirm(false)
     <label  className="flex flex-col items-center justify-center p-5 gap-2">Postal code:<input type="text" minLength={4} className="border-2 border-white"></input></label>
     </div>
     ):(<div></div>)}
-<button type="submit" className="p-5 hover:text-black hover:border-black border-3 border-white">Submit</button>
+<button type="submit" className={clsx("p-5 hover:text-black hover:border-black border-3 border-white",{
+
+    "disable":confirm===false
+})}>Submit</button>
 </form>
 
     )
