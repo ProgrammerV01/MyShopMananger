@@ -34,10 +34,10 @@ const parser=schema.safeParse(dataObject);
 if(!parser.success){
 return {error:"could not parse the data"}
 }
-    const fetchHashedPass=await sql.query('SELECT password FROM users WHERE id=$1',[parser.data.id])
+    const fetchedData=await sql.query('SELECT password FROM users WHERE id=$1',[parser.data.id])
    
-   if(fetchHashedPass[0]!=null){
-const check=await bcrypt.compare(parser.data.password,fetchHashedPass[0].password);
+   if(fetchedData[0]!=null&&fetchedData[0].verified===true){
+const check=await bcrypt.compare(parser.data.password,fetchedData[0].password);
 
 if(!check){
 return {error:"some issues , or wrong pass"};
@@ -98,7 +98,8 @@ from:"onboarding@resend.dev",
         html:`<div><h2></h2><p>An attempt to create a new account using the email was made.We require from you to choose between logging in directely or resetting your password first by clicking on the links below:</p><a href="//https/myShop/resetOrLogin?token=${hashedToken}">Go to page</a></div>`,
 subject:"Reset password or Login"
        })
-       
+       if(error) return {error:`${error}`}
+       return {error:null}
       
       
       } 
@@ -108,8 +109,9 @@ subject:"Reset password or Login"
         html:`<div><h2></h2><p>To authenticate that you have access to this email , click on the button bellow</p><a href="//https/myShop/auth?token=${hashedToken}"></a></div>`,
         subject:"Authenticate owner"
       })
+       if(error) return {error:`${error}`}
 const hashing=await bcrypt.hash(parser.data.password,10);
-const insertion=await sql.query( " INSERT INTO users(password,id,email,association) VALUES($1,$2,$3,$4) RETURNING id ",[hashing,parser.data.id,parser.data.association,parser.data.email])
+const insertion=await sql.query( " INSERT INTO users(password,id,email,association) VALUES($1,$2,$3,$4) RETURNING id ",[hashing,parser.data.id,parser.data.association,parser.data.email])// At this point the user's record will be unverified
 if(!insertion[0].id){throw new Error}
 }
 catch(err:any|Error){
